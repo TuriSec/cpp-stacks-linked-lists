@@ -251,14 +251,16 @@ private:
     }
 
     void execute(const std::string& name) {
+        if (std::find(stack_.begin(), stack_.end(), name) != stack_.end()) {
+            if (reportedCycles_.insert(name).second) {
+                std::cout << "Error: circular dependency involving '" << name << "'\n";
+            }
+            return;
+        }
         if (stack_.size() >= static_cast<std::size_t>(memoryLimit_)) {
             std::cout << "Error: stack overflow while calling '" << name << "'\n";
             overflow_ = true;
             return;
-        }
-        if (std::find(stack_.begin(), stack_.end(), name) != stack_.end() &&
-            reportedCycles_.insert(name).second) {
-            std::cout << "Error: circular dependency involving '" << name << "'\n";
         }
         stack_.push_back(name);
         printStack("Push", name);
